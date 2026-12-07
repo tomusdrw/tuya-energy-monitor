@@ -8,11 +8,17 @@ import {
   LoaderCircle,
   Zap,
 } from 'lucide-react';
-import type { EnergyStats, HistoryPoint, HomeView, NotificationView } from '../shared/types';
+import type {
+  EnergyStats,
+  HistoryPoint,
+  OutdoorPoint,
+  HomeView,
+  NotificationView,
+} from '../shared/types';
 import { localizeNotification } from '../shared/notificationMessages';
 import { useI18n } from './i18n';
 import { componentMessages } from './locales/components';
-import { ClimateCompact } from './Climate';
+import { ClimateCompact, OutdoorLine, DailyOutdoor } from './Climate';
 import { pushMessages } from './locales/push';
 import { InteractiveChart } from './InteractiveChart';
 
@@ -182,7 +188,13 @@ function EnergyReading({ point }: { point: HistoryPoint }) {
   );
 }
 
-export function EnergyChart({ points }: { points: HistoryPoint[] }) {
+export function EnergyChart({
+  points,
+  outdoor = [],
+}: {
+  points: HistoryPoint[];
+  outdoor?: OutdoorPoint[];
+}) {
   const { t, number, day } = useI18n(componentMessages);
   const container = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(720);
@@ -203,29 +215,51 @@ export function EnergyChart({ points }: { points: HistoryPoint[] }) {
         )}
       </Empty>
     );
+  const outside = new Map(outdoor.map((point) => [point.day, point]));
+  const temperatures = points.flatMap(({ day }) => {
+    const value = outside.get(day)?.average;
+    return value == null ? [] : [value];
+  });
+  const showWeather = temperatures.length > 0;
+  const low = showWeather ? Math.floor(Math.min(...temperatures)) - 1 : 0;
+  const high = showWeather ? Math.ceil(Math.max(...temperatures)) + 1 : 1;
+  const right = width - (showWeather ? 45 : 15);
+  const reading = (point: HistoryPoint) => {
+    const weather = outside.get(point.day);
+    return (
+      <>
+        <EnergyReading point={point} />
+        {weather && <DailyOutdoor point={weather} />}
+      </>
+    );
+  };
   const max = Math.max(1, ...points.map((p) => p.kwh ?? 0));
   const height = 220,
     pad = 45,
     chartHeight = 155,
-    slot = (width - pad - 15) / points.length,
-    labelStep = Math.ceil(points.length / Math.max(1, Math.floor((width - pad) / 65)));
+    slot = (right - pad) / points.length,
+    labelStep = Math.ceil(points.length / Math.max(1, Math.floor((right - pad) / 65)));
   return (
     <div className="energy-chart" ref={container}>
       <InteractiveChart
         width={width}
         height={height}
-        label={t('Daily energy usage in kilowatt-hours')}
-        plot={{ left: pad, right: width - 15, top: 20, bottom: 175 }}
+        label={t(
+          showWeather
+            ? 'Daily energy usage and outdoor temperature'
+            : 'Daily energy usage in kilowatt-hours',
+        )}
+        plot={{ left: pad, right, top: 20, bottom: 175 }}
         points={points.map((point) => ({
           day: point.day,
-          content: <EnergyReading point={point} />,
+          content: reading(point),
         }))}
       >
         {[0, 0.5, 1].map((v) => (
           <g key={v}>
             <line
               x1={pad}
-              x2={width - 15}
+              x2={right}
               y1={175 - v * chartHeight}
               y2={175 - v * chartHeight}
               className="chart-grid"
@@ -301,6 +335,24 @@ export function EnergyChart({ points }: { points: HistoryPoint[] }) {
             </g>
           );
         })}
+        {showWeather && (
+          <>
+            <text x={right + 8} y={12} className="chart-label">
+              °C
+            </text>
+            {[0, 0.5, 1].map((f) => (
+              <text key={f} x={right + 6} y={179 - f * chartHeight} className="chart-label">
+                {number(low + f * (high - low), 1)}
+              </text>
+            ))}
+            <OutdoorLine
+              points={points}
+              outside={outside}
+              x={(i) => pad + (i + 0.5) * slot}
+              y={(v) => 175 - ((v - low) / (high - low)) * chartHeight}
+            />
+          </>
+        )}
       </InteractiveChart>
       <div className="chart-legend">
         <span>
@@ -319,6 +371,12 @@ export function EnergyChart({ points }: { points: HistoryPoint[] }) {
           <i className="legend-gray" />
           {t('No data')}
         </span>
+        {showWeather && (
+          <span>
+            <i className="legend-outdoor" />
+            {t('Average outdoor temperature (°C)')}
+          </span>
+        )}
         <span>{t('Lighter bar = partial data')}</span>
       </div>
       <details className="history-details">
@@ -329,9 +387,7 @@ export function EnergyChart({ points }: { points: HistoryPoint[] }) {
               <dt>
                 <time dateTime={point.day}>{day(point.day)}</time>
               </dt>
-              <dd>
-                <EnergyReading point={point} />
-              </dd>
+              <dd>{reading(point)}</dd>
             </div>
           ))}
         </dl>

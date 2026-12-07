@@ -91,6 +91,7 @@ export interface ClimateHistoryPoint extends ClimateSummary {
   day: string;
 }
 export interface HomeView {
+  location: HomeLocation | null;
   id: string;
   name: string;
   accountId: string;
@@ -116,7 +117,6 @@ export interface OutdoorWeather {
   updatedAt: number | null;
 }
 export interface HomeDetail extends HomeView {
-  location: HomeLocation | null;
   devices: DeviceView[];
   history: HistoryPoint[];
   climateHistory: ClimateHistoryPoint[];

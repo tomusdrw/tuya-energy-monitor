@@ -1,4 +1,6 @@
 export const componentMessages: Record<string, string> = {
+  'Average outdoor temperature (°C)': 'Średnia temperatura zewnętrzna (°C)',
+  'Daily energy usage and outdoor temperature': 'Dzienne zużycie energii i temperatura zewnętrzna',
   'View daily readings': 'Zobacz odczyty dzienne',
   'Time coverage: {coverage}': 'Pokrycie czasu: {coverage}',
   'From power: {energy} kWh': 'Z pomiaru mocy: {energy} kWh',

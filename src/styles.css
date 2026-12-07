@@ -2806,3 +2806,32 @@ summary {
   flex-direction: column;
   gap: 6px;
 }
+
+.energy-chart .outdoor-line {
+  stroke: #b45309;
+}
+.energy-chart .outdoor-dot {
+  fill: #b45309;
+}
+.chart-legend .legend-outdoor {
+  width: 18px;
+  height: 0;
+  border-top: 2px solid #b45309;
+}
+.weather-apartment-filter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.weather-apartment-filter select {
+  max-width: 100%;
+  min-height: 44px;
+  padding: 6px 10px;
+  border: 1px solid #dce2ec;
+  border-radius: 8px;
+  background: white;
+  color: inherit;
+  font: inherit;
+}

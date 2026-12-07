@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { DashboardEnergyHistory } from './OutdoorWeather';
 import { browserPush } from './push';
 import {
   LayoutDashboard,
@@ -23,7 +24,6 @@ import {
   Loading,
   PageTitle,
   SectionTitle,
-  EnergyChart,
   HomeCard,
   Empty,
   EnergyBreakdown,
@@ -244,7 +244,7 @@ export function Dashboard({
             >
               <Range days={days} setDays={setDays} />
             </SectionTitle>
-            <EnergyChart points={data.history} />
+            <DashboardEnergyHistory homes={data.homes} points={data.history} days={days} />
           </div>
           <SectionTitle
             title={t('Your apartments')}

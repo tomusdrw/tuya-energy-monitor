@@ -23,27 +23,34 @@ export async function api<T>(
   return data as T;
 }
 
-export function useApi<T>(url: string) {
+export function useApi<T>(url: string | null, requestKey = url) {
   const [data, setData] = useState<T | null>(null);
   const [error, setError] = useState('');
   const [version, setVersion] = useState(0);
   const refresh = useCallback(() => setVersion((v) => v + 1), []);
-  useEffect(() => {
+  const [previousKey, setPreviousKey] = useState(requestKey);
+  if (previousKey !== requestKey) {
+    setPreviousKey(requestKey);
     setData(null);
-  }, [url]);
+    setError('');
+  }
   useEffect(() => {
+    if (!url) return;
     const controller = new AbortController();
     setError('');
     api<T>(url, 'GET', undefined, controller.signal)
-      .then(setData)
+      .then((result) => {
+        if (!controller.signal.aborted) setData(result);
+      })
       .catch((e) => {
         if (!controller.signal.aborted) setError(e.message);
       });
     return () => controller.abort();
-  }, [url, version]);
+  }, [url, requestKey, version]);
   useEffect(() => {
+    if (!url) return;
     const timer = setInterval(refresh, 30000);
     return () => clearInterval(timer);
-  }, [refresh]);
+  }, [refresh, url]);
   return { data, error, refresh, setData };
 }

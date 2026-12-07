@@ -196,31 +196,7 @@ function MetricChart({
               </text>
             </g>
           ))}
-          {points.map((point, i) => {
-            const value = outside.get(point.day);
-            const previous = i > 0 ? outside.get(points[i - 1].day) : undefined;
-            if (value?.average == null) return null;
-            return (
-              <g key={`outside-${point.day}`}>
-                {previous?.average != null && (
-                  <line
-                    x1={x(i - 1)}
-                    y1={y(previous.average)}
-                    x2={x(i)}
-                    y2={y(value.average)}
-                    className={value.forecast ? 'outdoor-line outdoor-forecast' : 'outdoor-line'}
-                    strokeDasharray={value.forecast ? '6 4' : undefined}
-                  />
-                )}
-                <circle
-                  cx={x(i)}
-                  cy={y(value.average)}
-                  r={3}
-                  className={value.forecast ? 'outdoor-dot outdoor-forecast' : 'outdoor-dot'}
-                />
-              </g>
-            );
-          })}
+          <OutdoorLine points={points} outside={outside} x={x} y={y} />
           {points.map((point, i) => {
             const value = point[metric];
             return (
@@ -289,7 +265,49 @@ function DailyMetric({
   );
 }
 
-function DailyOutdoor({ point }: { point: OutdoorPoint }) {
+export function OutdoorLine({
+  points,
+  outside,
+  x,
+  y,
+}: {
+  points: { day: string }[];
+  outside: Map<string, OutdoorPoint>;
+  x: (index: number) => number;
+  y: (value: number) => number;
+}) {
+  return (
+    <>
+      {points.map((point, i) => {
+        const value = outside.get(point.day);
+        const previous = i > 0 ? outside.get(points[i - 1].day) : undefined;
+        if (value?.average == null) return null;
+        return (
+          <g key={`outside-${point.day}`}>
+            {previous?.average != null && (
+              <line
+                x1={x(i - 1)}
+                y1={y(previous.average)}
+                x2={x(i)}
+                y2={y(value.average)}
+                className={value.forecast ? 'outdoor-line outdoor-forecast' : 'outdoor-line'}
+                strokeDasharray={value.forecast ? '6 4' : undefined}
+              />
+            )}
+            <circle
+              cx={x(i)}
+              cy={y(value.average)}
+              r={3}
+              className={value.forecast ? 'outdoor-dot outdoor-forecast' : 'outdoor-dot'}
+            />
+          </g>
+        );
+      })}
+    </>
+  );
+}
+
+export function DailyOutdoor({ point }: { point: OutdoorPoint }) {
   const { t, number } = useI18n(messages);
   return (
     <div className="daily-outdoor">
