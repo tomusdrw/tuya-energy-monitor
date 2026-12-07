@@ -535,6 +535,7 @@ function homeView(db: DatabaseSync, home: Row, now: number): HomeView {
       increaseKwh: home.increase_kwh,
     },
     stats: usage(db, devices, dayBounds(localDate(now)).start, now, now),
+    location: homeLocation(db, home.id),
     deviceCount: devices.length,
     climate: currentClimate(devices, now),
   };
@@ -618,7 +619,6 @@ export function getHome(db: DatabaseSync, id: string, now: number, days = 14): H
   const devices = devicesFor(db, id);
   return {
     ...homeView(db, home, now),
-    location: homeLocation(db, id),
     devices: devices.map((d) => deviceView(db, d, now)),
     history: history(db, devices, now, days),
     climateHistory: Array.from({ length: days }, (_, i) => {

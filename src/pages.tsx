@@ -13,9 +13,9 @@ import { DeviceList } from './DeviceList';
 import { DeviceSelection } from './DeviceSelection';
 import { HomeSwitcher } from './HomeSwitcher';
 import { NotificationRules } from './NotificationRules';
-import { ClimateSummaryCards } from './Climate';
+import { ClimateSummaryCards, ClimateHistory } from './Climate';
 import { HomeLocation } from './HomeLocation';
-import { OutdoorWeather } from './OutdoorWeather';
+import { useOutdoorWeather, WeatherInfo } from './OutdoorWeather';
 import { useI18n } from './i18n';
 import { messages } from './locales/pages';
 import { pushMessages } from './locales/push';
@@ -47,6 +47,7 @@ export function HomePage({
   const [days, setDays] = useState(14),
     { data, error, refresh, setData } = useApi<HomeDetail>(`/homes/${id}?days=${days}`);
   const home = data?.id === id ? data : null;
+  const weather = useOutdoorWeather(home?.id, home?.location, days);
   const selectedHome = home ?? homes.find((item) => item.id === id);
   const selectionSaved = () => {
     refresh();
@@ -145,18 +146,14 @@ export function HomePage({
                 />
               </div>
             </SectionTitle>
-            <OutdoorWeather
-              homeId={home.id}
-              location={home.location}
-              days={days}
-              points={home.climateHistory}
-            />
+            <ClimateHistory points={home.climateHistory} outdoor={weather.points} />
+            {home.location && <WeatherInfo weather={weather} climate />}
           </div>
           <div className="panel">
             <SectionTitle title={t('Apartment history')}>
               <Range days={days} setDays={setDays} />
             </SectionTitle>
-            <EnergyChart points={home.history} />
+            <EnergyChart points={home.history} outdoor={weather.points} />
           </div>
           <div className="panel">
             <SectionTitle

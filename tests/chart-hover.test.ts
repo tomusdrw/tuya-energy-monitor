@@ -1,4 +1,5 @@
-import { mount, window } from './helpers/dom.js';
+import { DashboardEnergyHistory } from '../src/OutdoorWeather.js';
+import { change, mount, window } from './helpers/dom.js';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { act, createElement, type ReactNode } from 'react';
@@ -193,4 +194,48 @@ test('climate hover shows average, minimum and maximum with units and preserves 
   } finally {
     await view.unmount();
   }
+});
+
+test('energy overlay matches weather by day, includes zero and leaves gaps', async () => {
+  const outdoor = [
+    { day: points[2].day, average: 0, forecast: true },
+    { day: points[0].day, average: -5, forecast: false },
+    { day: '2026-10-25', average: 30, forecast: true },
+  ];
+  const view = await mount(localized(createElement(EnergyChart, { points, outdoor })));
+  try {
+    assert.equal(view.container.querySelectorAll('circle.outdoor-dot').length, 2);
+    assert.equal(view.container.querySelectorAll('line.outdoor-line').length, 0);
+    const targets = view.container.querySelectorAll('.chart-hit-area');
+    assert.equal(targets.length, 3);
+    await act(async () => targets[2].dispatchEvent(new window.Event('focusin', { bubbles: true })));
+    assert.match(view.container.querySelector('[role="tooltip"]')!.textContent, /Prognoza.*0,0 °C/);
+  } finally {
+    await view.unmount();
+  }
+});
+
+test('dashboard switches the weather source while preserving the total energy readings', async (t) => {
+  const homes = ['north', 'south'].map((id, i) => ({
+    id,
+    name: id,
+    accountLabel: 'Account',
+    location: { label: id, latitude: 52 + i, longitude: 21 },
+  }));
+  t.mock.method(globalThis, 'fetch', async (url: string) => {
+    const home = homes.find((home) => url === `/api/homes/${home.id}/weather?days=7`);
+    assert.ok(home);
+    return Response.json({
+      location: home.location,
+      points: [{ day: points[0].day, average: home.id === 'north' ? -4 : 9, forecast: false }],
+      updatedAt: 123,
+    });
+  });
+  const ui = await mount(createElement(DashboardEnergyHistory, { homes, days: 7, points }));
+  t.after(ui.unmount);
+  const reading = () => ui.container.querySelector('.history-values dd')!.textContent;
+  assert.match(reading(), /-4.0 °C/);
+  await change('select', 'south');
+  assert.match(reading(), /9.0 °C/);
+  assert.match(reading(), /3.50 kWh/);
 });
