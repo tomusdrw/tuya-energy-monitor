@@ -1,5 +1,8 @@
 import type { Messages } from '../../shared/i18n';
 export const messages: Messages = {
+  'Weather for apartment': 'Pogoda dla mieszkania',
+  'Outdoor temperatures are daily model averages. Today’s value is a forecast (dashed line).':
+    'Temperatury zewnętrzne to średnie dobowe z modelu pogodowego. Dzisiejsza wartość to prognoza (linia przerywana).',
   'Weather data by Open-Meteo': 'Dane pogodowe: Open-Meteo',
   'Apartment location': 'Lokalizacja mieszkania',
   'Set location': 'Ustaw lokalizację',

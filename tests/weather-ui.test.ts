@@ -1,3 +1,4 @@
+import { useOutdoorWeather, WeatherInfo } from '../src/OutdoorWeather.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { act, createElement, useState } from 'react';
@@ -182,8 +183,22 @@ test('outdoor-only chart includes negative temperatures without inventing indoor
   assert.ok(!html.includes('class="climate-point"'));
 });
 
+function OutdoorWeather(props: {
+  homeId: string;
+  location: typeof location | null;
+  days: number;
+  points: typeof points;
+}) {
+  const weather = useOutdoorWeather(props.homeId, props.location, props.days);
+  return createElement(
+    'div',
+    {},
+    createElement(ClimateHistory, { points: props.points, outdoor: weather.points }),
+    props.location && createElement(WeatherInfo, { weather, climate: true }),
+  );
+}
+
 test('weather for a previous location is ignored after a location change', async (t) => {
-  const { OutdoorWeather } = await import('../src/OutdoorWeather.js');
   const pending = deferred<Response>();
   let calls = 0;
   t.mock.method(globalThis, 'fetch', async () =>
@@ -209,7 +224,6 @@ test('weather for a previous location is ignored after a location change', async
 });
 
 test('no saved location makes no weather request; provider failure keeps indoor readings visible and offers retry', async (t) => {
-  const { OutdoorWeather } = await import('../src/OutdoorWeather.js');
   let calls = 0;
   t.mock.method(globalThis, 'fetch', async () => {
     calls++;
