@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { DashboardEnergyHistory } from './OutdoorWeather';
 import { browserPush } from './push';
 import {
@@ -304,6 +304,7 @@ function Shell({
       .catch(() => {});
   }, []);
   const { t, number } = useI18n(appMessages);
+  const mainShell = useRef<HTMLDivElement>(null);
   const [route, setRoute] = useState(location.hash.slice(1));
   const [days, setDays] = useState(14),
     [syncing, setSyncing] = useState(false),
@@ -319,6 +320,7 @@ function Shell({
           : null;
       setRoute(nextRoute);
       setMessage('');
+      if (mainShell.current) mainShell.current.scrollTop = 0;
       window.scrollTo(0, 0);
       requestAnimationFrame(() => {
         if (switcher?.isConnected) {
@@ -421,7 +423,7 @@ function Shell({
           </button>
         </div>
       </aside>
-      <div className="main-shell">
+      <div className="main-shell" ref={mainShell}>
         <div className="topbar">
           <div className="breadcrumb">
             <span>{t('Owner dashboard')}</span>
