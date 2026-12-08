@@ -2,7 +2,7 @@ import type { DatabaseSync } from 'node:sqlite';
 import { lookup } from 'node:dns';
 import { BlockList, isIP } from 'node:net';
 import https from 'node:https';
-import webpush from 'web-push';
+import { generateRequestDetails } from 'web-push';
 import { pushConfigured, type Config } from './config.js';
 import { decrypt, digest } from './crypto.js';
 import { cancelIneligible, validateEndpoint, type Subscription } from './pushSubscriptions.js';
@@ -72,7 +72,7 @@ const publicLookup: typeof lookup = ((hostname: string, options: any, callback: 
 
 export const sendPush: PushSender = async (subscription, payload, { TTL, topic, config }) => {
   validateEndpoint(subscription.endpoint);
-  const request = webpush.generateRequestDetails(subscription, payload, {
+  const request = generateRequestDetails(subscription, payload, {
     TTL,
     topic,
     urgency: 'normal',
